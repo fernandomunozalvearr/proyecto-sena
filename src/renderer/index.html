@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahorro Instructor Automatizado (AIA)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: #1a222f;
+  color: #ffffff;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* App Layout */
+.app-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 220px;
+  background-color: #1a222f;
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+  border-right: 1px solid #232d3f;
+  transition: width 0.3s;
+}
+
+.sidebar.collapsed {
+  width: 60px;
+}
+
+.sidebar.collapsed .menu-item span {
+  display: none;
+}
+
+.menu-toggle {
+  padding: 10px 20px;
+  font-size: 18px;
+  color: #a0aec0;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.menu-list {
+  list-style: none;
+  margin-top: 10px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 20px;
+  color: #a0aec0;
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  color: #ffffff;
+}
+
+.menu-item.active {
+  background-color: #283447;
+  color: #ffffff;
+  border-radius: 8px;
+  margin: 0 10px;
+  padding: 12px 10px;
+}
+
+.menu-item i {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
+}
+
+/* Main Content */
+.main-content {
+  flex: 1;
+  background-color: #121824;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.content-header {
+  padding: 20px 30px;
+}
+
+.content-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.view-section {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+}
+
+.view-section.active {
+  display: flex;
+}
+
+/* Panel Central */
+.dashboard-panel {
+  margin: 0 30px 20px 30px;
+  background-color: #1d2636;
+  border-radius: 12px;
+  padding: 30px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border: 1px solid #2a364a;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 400;
+  color: #e2e8f0;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.access-card {
+  width: 100%;
+  border: 1px solid #2d3b50;
+  border-radius: 10px;
+  padding: 20px 25px;
+  margin-bottom: 25px;
+}
+
+.access-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  justify-content: center;
+}
+
+.form-group label {
+  width: 100px;
+  font-size: 15px;
+  color: #e2e8f0;
+  text-align: right;
+  padding-right: 15px;
+}
+
+.input-wrapper {
+  position: relative;
+  width: 320px;
+}
+
+.input-wrapper i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #d68910;
+  font-size: 14px;
+}
+
+.input-control {
+  width: 100%;
+  background-color: transparent;
+  border: 1px solid #4a5568;
+  border-radius: 8px;
+  padding: 8px 12px 8px 35px;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+}
+
+.input-control:focus {
+  border-color: #e67e22;
+}
+
+/* Dropzone */
+.dropzone {
+  width: 100%;
+  border: 2px dashed #64748b;
+  border-radius: 10px;
+  padding: 30px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  margin-bottom: 25px;
+  background-color: rgba(255, 255, 255, 0.01);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.dropzone.dragover {
+  border-color: #e67e22;
+  background-color: rgba(230, 126, 34, 0.05);
+}
+
+.dropzone-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-left: 10%;
+}
+
+.dropzone-icon {
+  position: relative;
+  color: #ffffff;
+  font-size: 38px;
+}
+
+.dropzone-icon .arrow-up {
+  position: absolute;
+  color: #e67e22;
+  font-size: 18px;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dropzone-text {
+  font-size: 15px;
+  color: #cbd5e1;
+}
+
+.illustration {
+  width: 90px;
+  height: auto;
+  margin-right: 10px;
+}
+
+/* Botón Acción */
+.btn-submit {
+  background-color: transparent;
+  border: 2px solid #e67e22;
+  color: #ffffff;
+  padding: 10px 30px;
+  border-radius: 25px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-submit:hover {
+  background-color: #e67e22;
+}
+
+#fileInput {
+  display: none;
+}
+
+/* Status Bar */
+.status-bar {
+  height: 28px;
+  background-color: #151b26;
+  border-top: 1px solid #232d3f;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  font-size: 12px;
+  color: #cbd5e1;
+  gap: 20px;
+  user-select: none;
+}
+
+.status-divider {
+  width: 1px;
+  height: 12px;
+  background-color: #334155;
+}
+
+.placeholder-view {
+  padding: 40px;
+  color: #94a3b8;
+  font-size: 16px;
+}
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <main class="main-content">
+      <div class="content-header">
+        <h1 id="viewTitle">Subir Archivo</h1>
+      </div>
+      <section id="subir" class="view-section active">
+        <div class="dashboard-panel">
+          <h2 class="panel-title">Automatización de Ahorro para Instructores - Subida de Datos</h2>
+          <form id="accessForm" class="access-card" onsubmit="return false;">
+            <div class="access-card-title">Datos de Acceso</div>
+            <div class="form-group">
+              <label for="usuario">Usuario:</label>
+              <div class="input-wrapper">
+                <i class="fa-regular fa-user"></i>
+                <input type="text" id="usuario" class="input-control" value="juan.perez" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="password">Contraseña:</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="password" class="input-control" value="password123" required />
+              </div>
+            </div>
+          </form>
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" accept=".xls, .xlsx" />
+            <div class="dropzone-content">
+              <div class="dropzone-icon">
+                <i class="fa-solid fa-cloud"></i>
+                <i class="fa-solid fa-arrow-up arrow-up"></i>
+              </div>
+              <span class="dropzone-text" id="dropzoneText">Arrastra y suelta tu archivo de nómina aquí (.xls, .xlsx)</span>
+            </div>
+            <svg class="illustration" viewBox="0 0 100 80" fill="none">
+              <rect x="25" y="10" width="50" height="35" rx="3" fill="#64748B" stroke="#94A3B8" stroke-width="2"/>
+              <path d="M 50 27 L 65 20 L 65 34 Z" fill="#38BDF8"/>
+              <circle cx="40" cy="27" r="7" fill="#F59E0B"/>
+              <circle cx="50" cy="50" r="6" fill="#FDBA74"/>
+              <path d="M 42 68 C 42 58 58 58 58 68" fill="#1E293B"/>
+              <path d="M 50 56 L 50 68" stroke="#E67E22" stroke-width="2"/>
+              <rect x="35" y="65" width="25" height="12" rx="2" fill="#94A3B8"/>
+              <circle cx="75" cy="62" r="10" fill="#475569" stroke="#94A3B8" stroke-dasharray="2 2"/>
+            </svg>
+          </div>
+          <div class="excel-preview" id="excelPreview" aria-live="polite"></div>
+          <button class="btn-submit" id="btnUpload">Subir Archivo Manualmente</button>
+        </div>
+      </section>
+      <section id="dashboard" class="view-section placeholder-view">Resumen general e indicadores del sistema.</section>
+      <section id="config" class="view-section placeholder-view">Ajustes de la cuenta y configuración de automatización.</section>
+      <section id="reportes" class="view-section placeholder-view">Generación e historial de reportes financieros.</section>
+      <section id="historial" class="view-section placeholder-view">Registro de archivos procesados previamente.</section>
+    </main>
+  </div>
+  <footer class="status-bar">
+    <div id="clock">12:00 PM</div>
+    <div class="status-divider"></div>
+    <div id="userInfo">Instructor: Juan Pérez</div>
+    <div class="status-divider"></div>
+    <div id="statusMessage">Listo para subir archivo</div>
+  </footer>
+  <script type="module" src="index.js"></script>
+</body>
+</html>
